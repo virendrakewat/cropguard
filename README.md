@@ -16,12 +16,14 @@ Classify a leaf photo into 13 classes (10 tomato, 3 potato) using transfer learn
 - Stratified split with seed 42: train 14,208, validation 3,045, test 3,045.
 - Original dataset files are never modified.
 
-## Notebooks
+## Repository structure
 
-| Notebook | Purpose |
+| Path | Purpose |
 | --- | --- |
-| `01_python_basics.ipynb` | Python, NumPy and image basics |
-| `02_data_prep.ipynb` | Dataset exploration, integrity check, split |
+| `notebooks/01_python_basics.ipynb` | Python, NumPy and image basics |
+| `notebooks/02_data_prep.ipynb` | Dataset exploration, integrity check, split |
+| `src/cropguard/` | Reusable code: `config.py`, `data.py`, `plotting.py` |
+| `requirements.txt` | Python package versions used in Colab |
 
 More notebooks (baseline CNN, MobileNetV2, evaluation) and the Streamlit app will be added.
 
