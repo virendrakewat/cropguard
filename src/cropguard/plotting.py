@@ -1,6 +1,7 @@
 """Plotting helpers for dataset exploration."""
 
 import matplotlib.pyplot as plt
+import numpy as np
 from PIL import Image
 
 
@@ -27,5 +28,37 @@ def plot_class_counts(table):
     axis.invert_yaxis()
     axis.set_xlabel("Number of images")
     axis.set_title("Images per class (Tomato and Potato)")
+    plt.tight_layout()
+    return fig
+
+
+def plot_labeled_batch(images, labels, class_names, columns=3, limit=9):
+    """Show the first `limit` images of a batch with their class names as titles."""
+    count = min(limit, len(images))
+    rows = -(-count // columns)
+    fig, axes = plt.subplots(
+        rows, columns, figsize=(4 * columns, 4 * rows), squeeze=False
+    )
+    for axis in axes.flat:
+        axis.axis("off")
+    for axis, image, label in zip(axes.flat, images[:count], labels[:count]):
+        axis.imshow(np.asarray(image).astype("uint8"))
+        axis.set_title(class_names[int(label)], fontsize=9)
+    plt.tight_layout()
+    return fig
+
+
+def plot_labeled_batch(images, labels, class_names, columns=3, count=6):
+    """Show the first `count` images of a batch with their class names."""
+    count = min(count, len(images))
+    rows = -(-count // columns)
+    fig, axes = plt.subplots(
+        rows, columns, figsize=(4 * columns, 4 * rows), squeeze=False
+    )
+    for axis in axes.flat:
+        axis.axis("off")
+    for axis, image, label in zip(axes.flat, images[:count], labels[:count]):
+        axis.imshow(image.astype("uint8"))
+        axis.set_title(class_names[int(label)], fontsize=8)
     plt.tight_layout()
     return fig
