@@ -62,3 +62,20 @@ def plot_labeled_batch(images, labels, class_names, columns=3, count=6):
         axis.set_title(class_names[int(label)], fontsize=8)
     plt.tight_layout()
     return fig
+
+
+def plot_training_curves(history):
+    """Plot loss and accuracy for train and validation across epochs."""
+    epochs = range(1, len(history["loss"]) + 1)
+    fig, (loss_axis, accuracy_axis) = plt.subplots(1, 2, figsize=(11, 4))
+    loss_axis.plot(epochs, history["loss"], label="train")
+    loss_axis.plot(epochs, history["val_loss"], label="validation")
+    loss_axis.set_title("Loss")
+    accuracy_axis.plot(epochs, history["accuracy"], label="train")
+    accuracy_axis.plot(epochs, history["val_accuracy"], label="validation")
+    accuracy_axis.set_title("Accuracy")
+    for axis in (loss_axis, accuracy_axis):
+        axis.set_xlabel("Epoch")
+        axis.legend()
+    plt.tight_layout()
+    return fig
