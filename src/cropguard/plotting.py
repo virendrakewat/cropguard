@@ -107,3 +107,20 @@ def plot_confusion_matrix(matrix, class_names):
     fig.colorbar(image, ax=axis, fraction=0.046, pad=0.04)
     plt.tight_layout()
     return fig
+
+
+def plot_augmentation_preview(augmentation, image, count=5):
+    """Show one original image next to `count` randomly augmented versions."""
+    batch = np.repeat(np.asarray(image, dtype="float32")[np.newaxis], count, axis=0)
+    augmented = np.asarray(augmentation(batch, training=True))
+    columns = count + 1
+    fig, axes = plt.subplots(1, columns, figsize=(3 * columns, 3.4), squeeze=False)
+    for axis in axes.flat:
+        axis.axis("off")
+    axes[0, 0].imshow(np.clip(image, 0, 255).astype("uint8"))
+    axes[0, 0].set_title("Original", fontsize=9)
+    for index in range(count):
+        axes[0, index + 1].imshow(np.clip(augmented[index], 0, 255).astype("uint8"))
+        axes[0, index + 1].set_title(f"Augmented {index + 1}", fontsize=9)
+    plt.tight_layout()
+    return fig

@@ -87,3 +87,28 @@ def most_confused_pairs(matrix, class_names, top=5):
         rows, columns=["true_class", "predicted_class", "count", "share_of_true_class"]
     )
     return table.sort_values("count", ascending=False).head(top).reset_index(drop=True)
+
+
+def evaluate_model(model, dataset, class_names):
+    """Predict on a dataset and return scores, per-class table and confusion matrix."""
+    y_true = collect_labels(dataset)
+    y_pred = predict_probabilities(model, dataset).argmax(axis=1)
+    class_count = len(class_names)
+    return (
+        summarize_scores(y_true, y_pred, class_count),
+        build_metrics_table(y_true, y_pred, class_names),
+        build_confusion_matrix(y_true, y_pred, class_count),
+    )
+
+
+def compare_f1(baseline_table, candidate_table):
+    """Side-by-side per-class F1 of two models with the change and class support."""
+    if not baseline_table.index.equals(candidate_table.index):
+        raise ValueError("Both tables must have the same classes in the same order")
+    comparison = pd.DataFrame({
+        "support": baseline_table["support"],
+        "f1_baseline": baseline_table["f1"],
+        "f1_candidate": candidate_table["f1"],
+    })
+    comparison["f1_change"] = comparison["f1_candidate"] - comparison["f1_baseline"]
+    return comparison
