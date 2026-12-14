@@ -79,3 +79,31 @@ def plot_training_curves(history):
         axis.legend()
     plt.tight_layout()
     return fig
+
+
+def plot_confusion_matrix(matrix, class_names):
+    """Plot a row-normalised confusion matrix (each row shows recall per class)."""
+    matrix = np.asarray(matrix, dtype=float)
+    row_totals = matrix.sum(axis=1, keepdims=True)
+    normalised = np.divide(matrix, row_totals, out=np.zeros_like(matrix),
+                           where=row_totals > 0)
+    count = len(class_names)
+    fig, axis = plt.subplots(figsize=(11, 9))
+    image = axis.imshow(normalised, cmap="Blues", vmin=0.0, vmax=1.0)
+    axis.set_xticks(range(count))
+    axis.set_yticks(range(count))
+    axis.set_xticklabels(range(count), fontsize=8)
+    axis.set_yticklabels([f"{i} {name}" for i, name in enumerate(class_names)],
+                         fontsize=8)
+    axis.set_xlabel("Predicted class index")
+    axis.set_ylabel("True class")
+    for row in range(count):
+        for column in range(count):
+            value = normalised[row, column]
+            if value >= 0.005:
+                axis.text(column, row, f"{value:.2f}", ha="center", va="center",
+                          fontsize=6,
+                          color="white" if value > 0.5 else "black")
+    fig.colorbar(image, ax=axis, fraction=0.046, pad=0.04)
+    plt.tight_layout()
+    return fig
