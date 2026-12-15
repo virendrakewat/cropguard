@@ -27,6 +27,22 @@ Classify a leaf photo into 13 classes (10 tomato, 3 potato) using transfer learn
 
 More notebooks (baseline CNN, MobileNetV2, evaluation) and the Streamlit app will be added.
 
+## Results so far
+
+Baseline CNN trained from scratch (111,437 parameters, 15 epochs, no augmentation).
+
+| Model | Validation accuracy | Validation macro F1 |
+|---|---|---|
+| Baseline CNN | 0.9100 | 0.8786 |
+| Baseline CNN + augmentation (15 epochs) | 0.8414 | 0.8027 |
+| Baseline CNN + augmentation (early stopped at 22 epochs) | 0.9002 | 0.8688 |
+
+Baseline CNN on the held-out test set (3045 images, evaluated once): accuracy 0.9130, macro F1 0.8936, weighted F1 0.9128.
+
+Main baseline weakness: tomato blight and bacterial spot images are sometimes predicted as Potato Late_blight (59 test images).
+
+Augmentation did not give a measurable gain on the lab-style validation set. These results are from single training runs, and run-to-run variation of up to about 1 point was observed, so small differences should not be over-interpreted. Transfer learning (MobileNetV2) is the next step.
+
 ## Known limitations
 
 - PlantVillage images are taken in lab conditions (one leaf, plain background). Accuracy on real field photos is expected to be lower and will be tested separately.
