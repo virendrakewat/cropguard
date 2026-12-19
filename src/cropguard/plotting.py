@@ -124,3 +124,29 @@ def plot_augmentation_preview(augmentation, image, count=5):
         axes[0, index + 1].set_title(f"Augmented {index + 1}", fontsize=9)
     plt.tight_layout()
     return fig
+
+
+def plot_confidence_analysis(confidences, correct, table, threshold=None):
+    """Plot confidence histograms (correct vs wrong) and the coverage/accuracy trade-off."""
+    confidences = np.asarray(confidences, dtype=float)
+    correct = np.asarray(correct, dtype=bool)
+    fig, (hist_axis, trade_axis) = plt.subplots(1, 2, figsize=(12, 4))
+    bins = np.linspace(0.0, 1.0, 21)
+    hist_axis.hist(confidences[correct], bins=bins, alpha=0.7, label="correct")
+    hist_axis.hist(confidences[~correct], bins=bins, alpha=0.7, label="wrong")
+    hist_axis.set_yscale("log")
+    hist_axis.set_xlabel("Confidence")
+    hist_axis.set_ylabel("Images (log scale)")
+    hist_axis.set_title("Confidence distribution")
+    trade_axis.plot(table["threshold"], table["coverage"], marker="o", label="coverage")
+    trade_axis.plot(table["threshold"], table["answered_accuracy"], marker="o",
+                    label="accuracy on answered")
+    trade_axis.set_xlabel("Threshold")
+    trade_axis.set_title("Coverage vs accuracy")
+    if threshold is not None:
+        for axis in (hist_axis, trade_axis):
+            axis.axvline(threshold, color="gray", linestyle="--", label="chosen threshold")
+    for axis in (hist_axis, trade_axis):
+        axis.legend()
+    plt.tight_layout()
+    return fig
