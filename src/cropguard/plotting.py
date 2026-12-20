@@ -150,3 +150,33 @@ def plot_confidence_analysis(confidences, correct, table, threshold=None):
         axis.legend()
     plt.tight_layout()
     return fig
+
+
+def plot_gradcam_grid(images, heatmaps, true_labels, predicted_labels, confidences,
+                      class_names, alpha=0.45):
+    """Show each image with its Grad-CAM overlay; green titles are correct, red are wrong."""
+    count = len(images)
+    if not (len(heatmaps) == len(true_labels) == len(predicted_labels)
+            == len(confidences) == count) or count == 0:
+        raise ValueError("All inputs must be non-empty and have the same length")
+    colormap = plt.get_cmap("jet")
+    fig, axes = plt.subplots(2, count, figsize=(3 * count, 6.6), squeeze=False)
+    for column in range(count):
+        image = np.clip(images[column], 0, 255).astype("uint8")
+        overlay = colormap(heatmaps[column])[..., :3] * 255.0
+        blended = ((1.0 - alpha) * image + alpha * overlay).astype("uint8")
+        is_correct = int(true_labels[column]) == int(predicted_labels[column])
+        axes[0, column].imshow(image)
+        axes[0, column].set_title(
+            "True: " + class_names[int(true_labels[column])].replace("___", "\n"), fontsize=7
+        )
+        axes[1, column].imshow(blended)
+        axes[1, column].set_title(
+            "Pred: " + class_names[int(predicted_labels[column])].replace("___", "\n")
+            + f"\n({confidences[column]:.2f})",
+            fontsize=7, color="green" if is_correct else "red",
+        )
+    for axis in axes.flat:
+        axis.axis("off")
+    plt.tight_layout()
+    return fig
